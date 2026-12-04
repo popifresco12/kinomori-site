@@ -48,8 +48,16 @@ type Dict = {
     duration: string;
     confirmTitle: string;
     another: string;
+    demoNotice: string;
+    demoTitle: string;
+    demoCta: string;
+    demoWhatsapp: string;
+    errorPhone: string;
+    errorName: string;
+    errorTooFast: string;
   };
   ui: {
+    skipToContent: string;
     productNotFoundTitle: string;
     productNotFoundBody: string;
     seeAllProducts: string;
@@ -149,8 +157,16 @@ const en: Dict = {
     duration: "Each sitting lasts 1h30",
     confirmTitle: "Your booking",
     another: "Make another booking",
+    demoNotice: "Online booking is being set up. Fill in the form and we'll prepare a message for you to send us — we'll confirm by WhatsApp or email.",
+    demoTitle: "Almost there — send us your request",
+    demoCta: "Send by email",
+    demoWhatsapp: "Send by WhatsApp",
+    errorPhone: "Please enter a valid phone number (with country code).",
+    errorName: "Please tell us your name.",
+    errorTooFast: "Please wait a few seconds before trying again.",
   },
   ui: {
+    skipToContent: "Skip to content",
     productNotFoundTitle: "Product not found",
     productNotFoundBody: "We couldn't find that product.",
     seeAllProducts: "See all products →",
@@ -515,8 +531,16 @@ const fr: Dict = {
     duration: "Chaque service dure 1h30",
     confirmTitle: "Votre réservation",
     another: "Faire une autre réservation",
+    demoNotice: "La réservation en ligne est en cours de mise en place. Remplissez le formulaire et nous préparerons un message à nous envoyer — nous confirmerons par WhatsApp ou e-mail.",
+    demoTitle: "Presque fini — envoyez-nous votre demande",
+    demoCta: "Envoyer par e-mail",
+    demoWhatsapp: "Envoyer par WhatsApp",
+    errorPhone: "Merci d'indiquer un numéro valide (avec l'indicatif du pays).",
+    errorName: "Merci d'indiquer votre nom.",
+    errorTooFast: "Merci de patienter quelques secondes avant de réessayer.",
   },
   ui: {
+    skipToContent: "Aller au contenu",
     productNotFoundTitle: "Produit introuvable",
     productNotFoundBody: "Nous n'avons pas trouvé ce produit.",
     seeAllProducts: "Voir tous les produits →",
@@ -881,8 +905,16 @@ const es: Dict = {
     duration: "Cada turno dura 1h30",
     confirmTitle: "Tu reserva",
     another: "Hacer otra reserva",
+    demoNotice: "Estamos activando la reserva online. Rellena el formulario y te prepararemos un mensaje para enviárnoslo — te confirmamos por WhatsApp o email.",
+    demoTitle: "Casi listo — envíanos tu solicitud",
+    demoCta: "Enviar por email",
+    demoWhatsapp: "Enviar por WhatsApp",
+    errorPhone: "Escribe un teléfono válido (con prefijo del país).",
+    errorName: "Dinos tu nombre.",
+    errorTooFast: "Espera unos segundos antes de volver a intentarlo.",
   },
   ui: {
+    skipToContent: "Saltar al contenido",
     productNotFoundTitle: "Producto no encontrado",
     productNotFoundBody: "No hemos encontrado ese producto.",
     seeAllProducts: "Ver todos los productos →",
@@ -1247,8 +1279,16 @@ const zh: Dict = {
     duration: "每个时段时长 1 小时 30 分",
     confirmTitle: "您的订座",
     another: "再订一次",
+    demoNotice: "在线订座功能正在开通中。填写表格后，我们会为您生成一条消息发给我们——我们将通过 WhatsApp 或邮件确认。",
+    demoTitle: "快完成了——请把您的请求发给我们",
+    demoCta: "通过邮件发送",
+    demoWhatsapp: "通过 WhatsApp 发送",
+    errorPhone: "请输入有效的电话号码（含国家区号）。",
+    errorName: "请填写您的姓名。",
+    errorTooFast: "请稍等几秒再试。",
   },
   ui: {
+    skipToContent: "跳到主要内容",
     productNotFoundTitle: "未找到产品",
     productNotFoundBody: "我们没有找到该产品。",
     seeAllProducts: "查看所有产品 →",
@@ -1609,8 +1649,16 @@ const ja: Dict = {
     duration: "各時間帯は1時間30分",
     confirmTitle: "ご予約内容",
     another: "別の予約をする",
+    demoNotice: "オンライン予約は現在準備中です。フォームにご記入いただくと送信用のメッセージを作成します。WhatsAppまたはメールで確認のご連絡をいたします。",
+    demoTitle: "あと少しです — ご予約リクエストをお送りください",
+    demoCta: "メールで送信",
+    demoWhatsapp: "WhatsAppで送信",
+    errorPhone: "有効な電話番号（国番号付き）を入力してください。",
+    errorName: "お名前をご入力ください。",
+    errorTooFast: "数秒待ってから再度お試しください。",
   },
   ui: {
+    skipToContent: "本文へスキップ",
     productNotFoundTitle: "商品が見つかりません",
     productNotFoundBody: "その商品は見つかりませんでした。",
     seeAllProducts: "すべての商品を見る →",

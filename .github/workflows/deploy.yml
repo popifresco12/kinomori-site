@@ -5,15 +5,27 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Por defecto, el token del workflow no puede escribir nada.
 permissions:
-  contents: write
+  contents: read
+
+# Un solo despliegue a la vez; si llega otro push, se cancela el anterior.
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Solo este job necesita escribir (publica en la rama gh-pages).
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -22,7 +34,17 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --no-fund
+
+      # Informa de vulnerabilidades sin bloquear el despliegue.
+      # Cuando esté todo limpio, quita continue-on-error para que bloquee.
+      - name: Audit dependencies (high/critical)
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
+
+      - name: Lint
+        run: npm run lint
+        continue-on-error: true
 
       - name: Build
         run: npm run build
@@ -33,3 +55,4 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist
           publish_branch: gh-pages
+          force_orphan: true

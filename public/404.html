@@ -2,12 +2,23 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Kinomori</title>
     <script>
       // SPA fallback para GitHub Pages: guarda la ruta pedida y va al home,
-      // donde index.html restaura la ruta y React Router la renderiza.
-      sessionStorage.setItem(":kinomori-redirect", location.pathname + location.search + location.hash);
-      location.replace("/kinomori-site/");
+      // donde main.tsx la valida y la convierte en ruta hash (#/menu).
+      // Solo se guarda si la ruta está dentro del sitio y es corta.
+      (function () {
+        var base = "/kinomori-site/";
+        var p = location.pathname;
+        try {
+          if (p.indexOf(base) === 0 && p.length < 120) {
+            sessionStorage.setItem(":kinomori-redirect", p);
+          }
+        } catch (e) {}
+        location.replace(base);
+      })();
     </script>
   </head>
   <body></body>

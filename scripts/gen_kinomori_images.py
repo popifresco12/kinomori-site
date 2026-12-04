@@ -2,13 +2,18 @@
 """Genera imágenes grok-imagine para productos y workshops de Kinomori (estilo wabi-sabi cálido)."""
 import sys, os, json, base64, time
 
-sys.path.insert(0, r"C:\Users\carlo\AppData\Local\hermes\hermes-agent")
-os.environ.setdefault("HERMES_HOME", r"C:\Users\carlo\AppData\Local\hermes")
+# Rutas locales por variable de entorno (no dejar rutas personales en el repo)
+HERMES_AGENT_DIR = os.environ.get("HERMES_AGENT_DIR", "")
+if HERMES_AGENT_DIR:
+    sys.path.insert(0, HERMES_AGENT_DIR)
 
 import requests
 from tools.xai_http import resolve_xai_http_credentials
 
-OUT_DIR = r"C:\Users\carlo\kinomori-site\public\media"
+OUT_DIR = os.environ.get(
+    "KINOMORI_MEDIA_DIR",
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "media"),
+)
 
 # Estilo base común — wabi-sabi cálido (de las refs de SylviaSend)
 STYLE = (
@@ -87,7 +92,7 @@ def gen_image(api_key, base_url, name, prompt, aspect="3:4"):
         url, headers={"Authorization": f"Bearer {api_key}"}, json=payload, timeout=240
     )
     if r.status_code != 200:
-        raise RuntimeError(f"HTTP {r.status_code}: {r.text[:400]}")
+        raise RuntimeError(f"HTTP {r.status_code}")
     items = r.json().get("data", [])
     if not items or not items[0].get("b64_json"):
         raise RuntimeError(f"Sin b64 en respuesta: {json.dumps(r.json())[:400]}")

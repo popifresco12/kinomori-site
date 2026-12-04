@@ -2,8 +2,10 @@
 """Prueba: generar 1 imagen con grok-imagine-image usando las credenciales OAuth de Hermes."""
 import sys, os, json, base64, io
 
-sys.path.insert(0, r"C:\Users\carlo\AppData\Local\hermes\hermes-agent")
-os.environ.setdefault("HERMES_HOME", r"C:\Users\carlo\AppData\Local\hermes")
+# Rutas locales por variable de entorno (no dejar rutas personales en el repo)
+HERMES_AGENT_DIR = os.environ.get("HERMES_AGENT_DIR", "")
+if HERMES_AGENT_DIR:
+    sys.path.insert(0, HERMES_AGENT_DIR)
 
 import requests
 from tools.xai_http import resolve_xai_http_credentials
@@ -16,7 +18,7 @@ def main():
     if not api_key:
         print("ERROR: sin credenciales xAI")
         return 1
-    print(f"Credenciales OK | source: {source} | key: {api_key[:10]}...")
+    print(f"Credenciales OK | source: {source}")  # nunca imprimir la clave
 
     url = f"{base_url.rstrip('/')}/images/generations"
     payload = {
@@ -47,7 +49,7 @@ def main():
     b64 = items[0].get("b64_json")
     if b64:
         raw = base64.b64decode(b64)
-        out = r"C:\Users\carlo\kinomori-site\public\media\test-grok.png"
+        out = os.path.join(os.environ.get("KINOMORI_MEDIA_DIR", "."), "test-grok.png")
         with open(out, "wb") as f:
             f.write(raw)
         print(f"OK imagen guardada: {out} ({len(raw)//1024} KB)")

@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { workshops } from "../data";
 import { SiteLayout } from "./SiteLayout";
 import { useI18n } from "../i18n/I18nContext";
+import { mailtoLink } from "../contact";
 
 /* ------------------------------------------------------------------ */
 /*  /workshops/:slug — ficha individual de un taller                   */
@@ -64,7 +65,7 @@ export function WorkshopDetallePage() {
 
           <p className="detail-book">
             {t("ui.joinUs")}{" "}
-            <a className="page-link" href="mailto:hola@kinomori.example">
+            <a className="page-link" href={mailtoLink(`Workshop: ${t(workshop.name)}`)}>
               {t("ui.writeUs")}
             </a>
           </p>

@@ -35,13 +35,25 @@ function resolve(dict: unknown, path: string): string {
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => {
-    const saved = localStorage.getItem(LANG_STORAGE_KEY);
-    if (saved && saved in translations) return saved as Lang;
+    // localStorage puede lanzar en modo privado / con cookies bloqueadas
+    try {
+      const saved = localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved && Object.prototype.hasOwnProperty.call(translations, saved)) return saved as Lang;
+    } catch {
+      /* sin almacenamiento: seguimos con el idioma del navegador */
+    }
+    // Primera visita: idioma del navegador si lo tenemos traducido
+    const nav = (navigator.language || "").slice(0, 2).toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(translations, nav)) return nav as Lang;
     return DEFAULT_LANG;
   });
 
   useEffect(() => {
-    localStorage.setItem(LANG_STORAGE_KEY, lang);
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, lang);
+    } catch {
+      /* ignorar */
+    }
     document.documentElement.lang = lang;
   }, [lang]);
 

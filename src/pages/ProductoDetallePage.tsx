@@ -2,15 +2,11 @@ import { Link, useParams } from "react-router-dom";
 import { products } from "../data";
 import { SiteLayout } from "./SiteLayout";
 import { useI18n } from "../i18n/I18nContext";
-import { CONTACT_EMAIL } from "../contact";
+import { mailtoLink } from "../contact";
 
 /* ------------------------------------------------------------------ */
 /*  /productos/:slug — ficha individual de un producto                 */
 /* ------------------------------------------------------------------ */
-
-function productSubject(productName: string) {
-  return encodeURIComponent(`Reserve: ${productName}`);
-}
 
 export function ProductoDetallePage() {
   const { slug } = useParams();
@@ -60,7 +56,7 @@ export function ProductoDetallePage() {
 
           <a
             className="detail-reserve"
-            href={`mailto:${CONTACT_EMAIL}?subject=${productSubject(t(product.name))}`}
+            href={mailtoLink(`Reserve: ${t(product.name)}`)}
           >
             {t("ui.writeUs")}
           </a>

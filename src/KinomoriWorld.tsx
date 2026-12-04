@@ -111,15 +111,26 @@ export function KinomoriWorld() {
         <header className="journey-topbar">
           <div className="journey-brand">
             <span className="journey-brand-kinomori">Kinomori</span>
-            <span className="journey-brand-kanji">木の森</span>
-          </div>
-          <div className="journey-meta">
-            <span>
-              Tamraght · {t("nav.menu")} · {t("nav.tea")} · {t("nav.shop")}
+            <span className="journey-brand-kanji" aria-hidden="true">
+              木の森
             </span>
-            <span>{t("ui.scrollHint")}</span>
           </div>
-          <LanguageSwitcher compact />
+          {/* Antes era texto plano: ahora son enlaces reales */}
+          <nav className="journey-meta" aria-label="Kinomori">
+            <Link to="/reservas" className="journey-book journey-book--inline">
+              {t("nav.reservations")}
+            </Link>
+            <Link to="/menu">{t("nav.menu")}</Link>
+            <Link to="/te">{t("nav.tea")}</Link>
+            <Link to="/productos">{t("nav.shop")}</Link>
+            <Link to="/workshops">{t("nav.workshops")}</Link>
+          </nav>
+          <div className="journey-actions">
+            <Link to="/reservas" className="journey-book">
+              {t("nav.reservations")}
+            </Link>
+            <LanguageSwitcher compact />
+          </div>
         </header>
 
         <div className="journey-copy-layer">
