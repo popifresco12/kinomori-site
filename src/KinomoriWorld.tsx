@@ -1,64 +1,113 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useI18n } from "./i18n/I18nContext";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 
 /* ------------------------------------------------------------------ */
-/*  Kinomori — viaje scrollytelling con imágenes generadas             */
-/*  Cada capítulo muestra su escena fotográfica con crossfade suave.   */
+/*  Kinomori — el viaje: de un mercado nocturno en Asia a la mesa en   */
+/*  Tamraght. Cada escena hace zoom hacia un punto y se funde en la    */
+/*  siguiente, como si la cámara avanzara a través de la historia.     */
 /*  Los textos se resuelven desde el diccionario i18n (scenes.N.*).    */
 /* ------------------------------------------------------------------ */
 
-/** Datos estructurales de cada escena; el texto vive en i18n. */
-const SCENES = [
-  { img: "scenes/scene01-cocina.webp", cta: undefined as { to: string } | undefined },
-  { img: "scenes/scene02-cocina-detalle.webp", cta: { to: "/menu" } },
-  { img: "scenes/scene03-tea-room.webp", cta: undefined },
-  { img: "scenes/scene04-matcha.webp", cta: { to: "/te" } },
-  { img: "scenes/scene05-productos.webp", cta: { to: "/productos" } },
-  { img: "scenes/scene06-te-products.webp", cta: undefined },
-  { img: "scenes/scene07-surf.webp", cta: undefined },
-  { img: "scenes/scene08-workshops.webp", cta: { to: "/workshops" } },
-  { img: "scenes/scene09-local.webp", cta: undefined },
+/** Capítulos del viaje. `focus` es el punto hacia el que hace zoom la
+ *  cámara al pasar al capítulo siguiente (x% y% de la imagen). */
+const SCENES: { img: string; focus: string; cta?: { to: string } }[] = [
+  { img: "scenes/story-market.webp", focus: "58% 70%" },          // el wok del mercado
+  { img: "scenes/story-ship.webp", focus: "42% 52%" },            // la cabina con faroles
+  { img: "scenes/story-tamraght.webp", focus: "52% 50%" },        // la casa junto a la playa
+  { img: "scenes/scene01-cocina.webp", focus: "50% 72%" },        // la sartén
+  { img: "scenes/story-wok.webp", focus: "48% 40%", cta: { to: "/menu" } }, // la llama
+  { img: "scenes/story-fusion.webp", focus: "68% 58%" },          // el cuenco
+  { img: "scenes/scene03-tea-room.webp", focus: "72% 38%", cta: { to: "/te" } }, // la tetera
+  { img: "scenes/scene05-productos.webp", focus: "58% 48%", cta: { to: "/productos" } },
+  { img: "scenes/scene08-workshops.webp", focus: "50% 62%", cta: { to: "/workshops" } },
+  { img: "scenes/story-table.webp", focus: "50% 50%", cta: { to: "/reservas" } },
 ];
 
 const clamp = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
+const smooth = (a: number, b: number, x: number) => {
+  const t = clamp((x - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
 
 export function KinomoriWorld() {
   const { t } = useI18n();
   const [active, setActive] = useState(0);
-  const [videoOk, setVideoOk] = useState<Record<number, boolean>>({});
+  const layers = useRef<(HTMLDivElement | null)[]>([]);
+  const bar = useRef<HTMLDivElement | null>(null);
 
+  /* Motor del viaje: el scroll marca una posición continua (0 … N-1).
+   * Cada escena hace zoom hacia su punto focal y se disuelve en la
+   * siguiente, que ya viene avanzando. Todo con transform/opacity en
+   * requestAnimationFrame, interpolado para que se sienta suave. */
   useEffect(() => {
-    const read = () => {
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = maxScroll > 0 ? clamp(window.scrollY / maxScroll) : 0;
-      const next = Math.min(SCENES.length - 1, Math.round(progress * (SCENES.length - 1)));
-      setActive((prev) => (prev === next ? prev : next));
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const last = SCENES.length - 1;
+    let target = 0;
+    let pos = 0;
+    let raf = 0;
+    let shown = -1;
+
+    const readTarget = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      target = max > 0 ? clamp(window.scrollY / max) * last : 0;
     };
-    read();
-    window.addEventListener("scroll", read, { passive: true });
-    window.addEventListener("resize", read);
+
+    const paint = () => {
+      layers.current.forEach((el, i) => {
+        if (!el) return;
+        const d = pos - i; // <0: aún por llegar · 0..1: saliendo
+        let opacity = 0;
+        let scale = 1;
+        if (d <= -1 || d >= 1) {
+          opacity = 0;
+        } else if (d < 0) {
+          // la siguiente aparece debajo del zoom de la actual
+          opacity = smooth(-0.45, -0.05, d);
+          scale = 1.04 + 0.04 * (d + 1);
+        } else {
+          // la actual avanza despacio y al final acelera hacia su foco
+          const out = smooth(0.5, 1, d);
+          opacity = i === last ? 1 : 1 - smooth(0.62, 0.96, d);
+          scale = reduce ? 1 : 1.08 + 0.06 * d + 0.55 * out * out;
+        }
+        if (i === 0 && d <= 0) opacity = 1;
+        el.style.opacity = opacity.toFixed(3);
+        el.style.transform = reduce ? "none" : `scale(${scale.toFixed(4)})`;
+        el.style.visibility = opacity > 0.001 ? "visible" : "hidden";
+      });
+      if (bar.current) bar.current.style.transform = `scaleX(${(pos / last).toFixed(4)})`;
+      const now = Math.min(last, Math.round(pos));
+      if (now !== shown) {
+        shown = now;
+        setActive(now);
+      }
+    };
+
+    const tick = () => {
+      const delta = target - pos;
+      pos += Math.abs(delta) < 0.0005 ? delta : delta * (reduce ? 1 : 0.12);
+      paint();
+      raf = Math.abs(target - pos) > 0.0001 ? requestAnimationFrame(tick) : 0;
+    };
+
+    const onScroll = () => {
+      readTarget();
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+
+    readTarget();
+    pos = target;
+    paint();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
     return () => {
-      window.removeEventListener("scroll", read);
-      window.removeEventListener("resize", read);
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, []);
-
-  /* Reproducir solo el video del capítulo activo; pausar el resto */
-  useEffect(() => {
-    const videos = Array.from(
-      document.querySelectorAll<HTMLVideoElement>(".kage-film-video")
-    );
-    videos.forEach((v, i) => {
-      if (i === active) {
-        const p = v.play();
-        if (p) p.catch(() => {});
-      } else {
-        v.pause();
-      }
-    });
-  }, [active]);
 
   const jumpTo = (index: number) => {
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
@@ -73,37 +122,25 @@ export function KinomoriWorld() {
       <section className="journey-shell">
         {/* Fondo: video por capítulo si existe; si no, imagen estática */}
         <div className="kage-stage" aria-hidden="true">
-          {SCENES.map((scene, index) => {
-            const isVideo = scene.img.endsWith(".mp4");
-            const useVideo = isVideo && videoOk[index] !== false;
-            return (
-              <div
-                key={index}
-                className={`kage-film-wrap ${active === index ? "is-active" : ""}`}
-              >
-                {/* Imagen base (siempre disponible) */}
-                <img
-                  className="kage-film kage-film-img"
-                  src={scene.img.replace(/\.mp4$/, ".png")}
-                  alt=""
-                  draggable={false}
-                />
-                {/* Video si existe */}
-                {useVideo && (
-                  <video
-                    className="kage-film kage-film-video"
-                    src={scene.img}
-                    muted
-                    loop
-                    playsInline
-                    preload={index < 2 ? "auto" : "none"}
-                    onError={() => setVideoOk((p) => ({ ...p, [index]: false }))}
-                    aria-hidden="true"
-                  />
-                )}
-              </div>
-            );
-          })}
+          {SCENES.map((scene, index) => (
+            <div
+              key={scene.img}
+              ref={(el) => {
+                layers.current[index] = el;
+              }}
+              className="kage-film-wrap"
+              style={{ transformOrigin: scene.focus, zIndex: index }}
+            >
+              <img
+                className="kage-film kage-film-img"
+                src={scene.img}
+                alt=""
+                draggable={false}
+                decoding="async"
+                fetchPriority={index < 2 ? "high" : "low"}
+              />
+            </div>
+          ))}
         </div>
 
         <div className="journey-shade" aria-hidden="true" />
@@ -186,7 +223,9 @@ export function KinomoriWorld() {
             <i aria-hidden="true" />
             <span>{t("ui.scrollCamera")}</span>
           </div>
-          <div className="journey-progress" aria-hidden="true" />
+          <div className="journey-progress" aria-hidden="true">
+            <div className="journey-progress-fill" ref={bar} />
+          </div>
           <span>
             {String(active + 1).padStart(2, "0")} /{" "}
             {String(SCENES.length).padStart(2, "0")}

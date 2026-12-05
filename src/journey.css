@@ -4,7 +4,7 @@
   --ink-soft: rgba(248, 241, 230, 0.68);
   --night: #14100c;
   --accent-a: #ff7a3d;
-  --accent-b: #a855f7;
+  --accent-b: #f2c48c;
   --journey-progress: 0;
 }
 
@@ -31,7 +31,8 @@ a {
 
 .journey-track {
   position: relative;
-  height: 650vh;
+  /* ~110vh de scroll por capítulo (10 capítulos) */
+  height: 1100vh;
 }
 
 .journey-shell {
@@ -67,19 +68,15 @@ a {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transform: scale(1.06);
-  transition: opacity 1.6s ease, transform 8s ease-out;
+  visibility: hidden;
+  /* opacity y transform los mueve el motor de scroll (KinomoriWorld) */
   will-change: opacity, transform;
+  backface-visibility: hidden;
 }
 
-.kage-film-wrap.is-active {
+.kage-film-wrap:first-child {
   opacity: 1;
-  transform: scale(1);
-}
-
-/* Al pasar de capítulo, la escena saliente se difumina ligeramente */
-.kage-film-wrap:not(.is-active) {
-  filter: saturate(0.9) contrast(1.02) brightness(0.92);
+  visibility: visible;
 }
 
 .kage-film {
@@ -445,13 +442,13 @@ a {
   background: rgba(255, 255, 255, 0.2);
 }
 
-.journey-progress::after {
-  content: "";
+.journey-progress-fill {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, var(--accent-a), var(--accent-b));
-  transform: scaleX(var(--journey-progress));
+  background: var(--accent-a);
+  transform: scaleX(0);
   transform-origin: 0 50%;
+  will-change: transform;
 }
 
 .journey-scroll {
