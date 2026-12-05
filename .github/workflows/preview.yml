@@ -1,0 +1,41 @@
+# Vista previa del rediseño en https://popifresco12.github.io/kinomori-site/preview/
+# Solo corre en la rama "rediseno". No toca la web publicada (se añade en /preview).
+# Borrar este fichero antes de fusionar la rama con main.
+name: Preview rediseño
+
+on:
+  push:
+    branches: [rediseno]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-preview
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-fund
+      - run: npx vite build --base /kinomori-site/preview/
+      - name: Publicar en /preview sin tocar el resto
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          destination_dir: preview
+          keep_files: true
