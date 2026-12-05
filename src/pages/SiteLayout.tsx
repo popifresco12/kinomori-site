@@ -78,8 +78,13 @@ export function SiteLayout({
 
       <main className="page-main" id="contenido" tabIndex={-1}>
         <div className="page-heading">
-          {kicker && <div className="page-kicker">{kicker}</div>}
-          <h1 className="page-title">{title}</h1>
+          <span className="page-heading-kanji" aria-hidden="true">
+            木の森
+          </span>
+          <div>
+            {kicker && <div className="page-kicker">{kicker}</div>}
+            <h1 className="page-title">{title}</h1>
+          </div>
         </div>
         {children}
       </main>
